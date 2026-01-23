@@ -1,0 +1,37 @@
+[file, path] = uigetfile('*.jpg', 'input Image');
+img = imread(fullfile(path,file));
+[h,w,ch] = size(img);
+
+out = zeros(h,w,ch,'uint8');
+
+sx=input('horizontal scaling factor ');
+sy=input('vertical scaling factor ');
+angle=input('rotation angle ');
+theta=angle*pi/180;
+ty=input('vertical translation ');
+tx=input('horizontal translation ');
+shy=input('vertical shear factor ');
+shx=input('horizontal shear factor ');
+
+S  = [sx 0 0; 0 sy 0; 0 0 1];
+R  = [cos(theta) -sin(theta) 0; sin(theta) cos(theta) 0; 0 0 1];
+Sh = [1 shx 0; shy 1 0; 0 0 1];
+T  = [1 0 tx; 0 1 ty; 0 0 1];
+
+M = T*R*Sh*S;
+
+for y = 1:h
+    for x = 1:w
+        q = M*[x; y; 1];
+        nx = round(q(1));
+        ny = round(q(2));
+        if nx>=1 && nx<=w && ny>=1 && ny<=h
+            out(ny,nx,:) = img(y,x,:);
+        end
+    end
+end
+
+figure;
+subplot(1,2,1), imshow(img), title('Original');
+subplot(1,2,2), imshow(out), title('Transformed Image');
+imwrite(out,'output.jpg');
